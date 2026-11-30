@@ -11,7 +11,7 @@ Run commands from this project directory in PowerShell:
 ..\dbt-env\Scripts\dbt.exe compile --no-introspect
 ..\dbt-env\Scripts\dbt.exe test --select "test_type:unit"
 ..\dbt-env\Scripts\dbt.exe build
-..\dbt-env\Scripts\dbt.exe docs generate
+..\dbt-env\Scripts\dbt.exe docs generate --static
 ..\dbt-env\Scripts\dbt.exe docs serve
 ```
 
