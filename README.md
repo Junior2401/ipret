@@ -37,9 +37,9 @@ environment with the `ipret` profile settings, and create:
   so the snapshot, models, and data tests execute in dependency order and publish
   an up-to-date catalog.
 
-Create the Git remote and dbt Cloud project before connecting the repository.
-Configure Snowflake credentials in the dbt Cloud environment; do not commit
-warehouse credentials to this repository.
+Create a dbt Cloud project from the GitHub repository and configure its Snowflake
+deployment environment before creating the job. Set warehouse credentials in dbt
+Cloud; do not commit them to this repository.
 
 To create the manual production job through the dbt Cloud API, set
 `DBT_CLOUD_API_TOKEN` in the process environment using a secure secret store, then
