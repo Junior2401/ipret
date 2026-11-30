@@ -86,7 +86,7 @@ models:
         tests:
           - not_null
   - name: fact_pret
-    description: "Fait au grain d'un prêt. L'emprunteur est résolu vers la version SCD2 valide à la date du prêt; les lignes sans dimension complète sont exclues."
+    description: "Fait au grain d'un prêt. L'emprunteur est résolu vers la version SCD2 valide à la date du prêt; si le prêt précède le début de l'historique disponible, la première version connue est utilisée et signalée."
     columns:
       - name: id_pret
         tests:
@@ -106,6 +106,10 @@ models:
               arguments:
                 to: ref('dim_emprunteur')
                 field: id_dim_emprunteur
+      - name: is_emprunteur_version_fallback
+        description: "Vrai lorsque le prêt précède la première version emprunteur disponible et que celle-ci a été utilisée."
+        tests:
+          - not_null
       - name: id_dim_type_pret
         tests:
           - not_null

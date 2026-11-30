@@ -1,8 +1,15 @@
-with join_pret as (
+with borrower_versions as (
+    select
+        *,
+        min(valid_from) over (partition by id_emprunteur) as first_valid_from
+    from {{ ref('dim_emprunteur') }}
+),
+join_pret as (
     select
         p.id_pret,
         ca.id_dim_calendar,
         e.id_dim_emprunteur,
+        p.dt_pret < e.first_valid_from as is_emprunteur_version_fallback,
         tp.id_dim_type_pret,
         sp.id_dim_statut_pret,
         pr.id_dim_periodicite_remboursement,
@@ -10,10 +17,18 @@ with join_pret as (
         p.nb_duree_remboursement,
         p.tx_interet_pret
     from {{ ref('stg_pret') }} p
-    left outer join {{ ref('dim_emprunteur') }} e
+    left outer join borrower_versions e
         on p.id_emprunteur = e.id_emprunteur
-       and p.dt_pret >= e.valid_from
-       and (p.dt_pret < e.valid_to or e.valid_to is null)
+       and (
+            (
+                p.dt_pret >= e.valid_from
+                and (p.dt_pret < e.valid_to or e.valid_to is null)
+            )
+            or (
+                p.dt_pret < e.first_valid_from
+                and e.valid_from = e.first_valid_from
+            )
+       )
     left outer join {{ ref('dim_type_pret') }} tp
         on p.cd_type_pret = tp.cd_type_pret
     left outer join {{ ref('dim_statut_pret') }} sp
@@ -31,6 +46,7 @@ select
     id_pret,
     id_dim_calendar,
     id_dim_emprunteur,
+    is_emprunteur_version_fallback,
     id_dim_type_pret,
     id_dim_statut_pret,
     id_dim_periodicite_remboursement,

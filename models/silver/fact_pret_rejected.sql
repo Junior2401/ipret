@@ -1,4 +1,12 @@
-with join_pret as (
+{{ config(materialized='table') }}
+
+with borrower_versions as (
+    select
+        *,
+        min(valid_from) over (partition by id_emprunteur) as first_valid_from
+    from {{ ref('dim_emprunteur') }}
+),
+join_pret as (
     select
         p.id_pret,
         p.dt_pret,
@@ -12,10 +20,18 @@ with join_pret as (
         sp.id_dim_statut_pret,
         pr.id_dim_periodicite_remboursement
     from {{ ref('stg_pret') }} p
-    left outer join {{ ref('dim_emprunteur') }} e
+    left outer join borrower_versions e
         on p.id_emprunteur = e.id_emprunteur
-       and p.dt_pret >= e.valid_from
-       and (p.dt_pret < e.valid_to or e.valid_to is null)
+       and (
+            (
+                p.dt_pret >= e.valid_from
+                and (p.dt_pret < e.valid_to or e.valid_to is null)
+            )
+            or (
+                p.dt_pret < e.first_valid_from
+                and e.valid_from = e.first_valid_from
+            )
+       )
     left outer join {{ ref('dim_type_pret') }} tp
         on p.cd_type_pret = tp.cd_type_pret
     left outer join {{ ref('dim_statut_pret') }} sp

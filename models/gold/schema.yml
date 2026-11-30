@@ -44,7 +44,7 @@ models:
         data_tests: [unique, not_null]
 
   - name: gold_fact_pret
-    description: "Une ligne par prêt. Clés vers les 5 dimensions GOLD."
+    description: "Une ligne par prêt. Les prêts antérieurs à l'historique SCD2 disponible utilisent la première version connue, signalée par is_emprunteur_version_fallback."
     columns:
       - name: id_pret
         data_tests: [unique, not_null]
@@ -54,6 +54,9 @@ models:
       - name: id_dim_emprunteur
         data_tests:
           - relationships: {arguments: {to: ref('gold_dim_emprunteur'), field: id_dim_emprunteur}}
+      - name: is_emprunteur_version_fallback
+        description: "Indique que la première version SCD2 disponible a été utilisée faute d'historique à la date du prêt."
+        data_tests: [not_null]
       - name: id_dim_type_pret
         data_tests:
           - relationships: {arguments: {to: ref('gold_dim_type_pret'), field: id_dim_type_pret}}

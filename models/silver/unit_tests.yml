@@ -7,6 +7,7 @@ unit_tests:
     given:
       - input: ref('stg_pret')
         rows:
+          - {id_pret: P_BEFORE_HISTORY, dt_pret: '2019-06-15', id_emprunteur: E1, cd_type_pret: HOME, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 80000, nb_duree_remboursement: 240, tx_interet_pret: 2.8}
           - {id_pret: P_OLD, dt_pret: '2021-06-15', id_emprunteur: E1, cd_type_pret: HOME, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 100000, nb_duree_remboursement: 240, tx_interet_pret: 2.5}
           - {id_pret: P_NEW, dt_pret: '2023-02-10', id_emprunteur: E1, cd_type_pret: HOME, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 120000, nb_duree_remboursement: 240, tx_interet_pret: 2.0}
           - {id_pret: P_INVALID, dt_pret: '2023-02-10', id_emprunteur: E1, cd_type_pret: UNKNOWN, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 50000, nb_duree_remboursement: 120, tx_interet_pret: 3.0}
@@ -25,12 +26,14 @@ unit_tests:
           - {id_dim_periodicite_remboursement: 1, cd_periodicite_remboursement: MONTHLY}
       - input: ref('dim_calendar')
         rows:
+          - {id_dim_calendar: 20190615, dt_calendar: '2019-06-15'}
           - {id_dim_calendar: 20210615, dt_calendar: '2021-06-15'}
           - {id_dim_calendar: 20230210, dt_calendar: '2023-02-10'}
     expect:
       rows:
-        - {id_pret: P_OLD, id_dim_calendar: 20210615, id_dim_emprunteur: 101, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 100000, nb_duree_remboursement: 240, tx_interet_pret: 2.5, pret_count: 1}
-        - {id_pret: P_NEW, id_dim_calendar: 20230210, id_dim_emprunteur: 102, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 120000, nb_duree_remboursement: 240, tx_interet_pret: 2.0, pret_count: 1}
+        - {id_pret: P_BEFORE_HISTORY, id_dim_calendar: 20190615, id_dim_emprunteur: 101, is_emprunteur_version_fallback: true, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 80000, nb_duree_remboursement: 240, tx_interet_pret: 2.8, pret_count: 1}
+        - {id_pret: P_OLD, id_dim_calendar: 20210615, id_dim_emprunteur: 101, is_emprunteur_version_fallback: false, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 100000, nb_duree_remboursement: 240, tx_interet_pret: 2.5, pret_count: 1}
+        - {id_pret: P_NEW, id_dim_calendar: 20230210, id_dim_emprunteur: 102, is_emprunteur_version_fallback: false, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 120000, nb_duree_remboursement: 240, tx_interet_pret: 2.0, pret_count: 1}
 
   - name: fact_remboursement_enriches_valid_rows_and_excludes_orphans
     description: "Vérifie l'enrichissement des remboursements avec leur prêt et l'exclusion des prêts introuvables."

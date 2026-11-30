@@ -21,6 +21,10 @@ It runs the borrower snapshot before dependent models, preserving SCD Type 2 his
 the Silver borrower key is derived from the snapshot version ID so it stays stable
 when new history rows are added.
 
+Loans dated before the first borrower snapshot version use the earliest known
+borrower version; `is_emprunteur_version_fallback` flags those fact rows because
+the borrower's historical attributes are not available.
+
 The unit tests under `models/silver/unit_tests.yml` cover the effective-dated
 borrower lookup for loans and the enrichment/filtering logic for repayments.
 `docs generate` writes the catalog and manifest to `target/`; `docs serve` hosts
