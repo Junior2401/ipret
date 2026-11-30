@@ -1,0 +1,42 @@
+# ipret
+
+dbt project for the loan-management pipeline. It transforms Bronze sources through
+staging, Silver dimensions/facts, and Gold reporting models. Rejected rows are
+exposed in dedicated models; borrower history is tracked with a snapshot.
+
+Run commands from this project directory in PowerShell:
+
+```powershell
+..\dbt-env\Scripts\dbt.exe parse
+..\dbt-env\Scripts\dbt.exe compile --no-introspect
+..\dbt-env\Scripts\dbt.exe test --select "test_type:unit"
+..\dbt-env\Scripts\dbt.exe build
+..\dbt-env\Scripts\dbt.exe docs generate
+..\dbt-env\Scripts\dbt.exe docs serve
+```
+
+`parse` and `compile` validate the project without building warehouse relations.
+`build` requires a working Snowflake profile and access to the configured Bronze data.
+It runs the borrower snapshot before dependent models, preserving SCD Type 2 history;
+the Silver borrower key is derived from the snapshot version ID so it stays stable
+when new history rows are added.
+
+The unit tests under `models/silver/unit_tests.yml` cover the effective-dated
+borrower lookup for loans and the enrichment/filtering logic for repayments.
+`docs generate` writes the catalog and manifest to `target/`; `docs serve` hosts
+the generated documentation locally. Catalog generation requires access to the
+configured warehouse.
+
+For dbt Cloud, connect this project from its Git repository, configure a Snowflake
+environment with the `ipret` profile settings, and create:
+
+- A validation job that runs `dbt parse` and
+  `dbt test --select "test_type:unit"`.
+- A production job, triggered manually, that runs
+  `dbt build --exclude-resource-type unit_test` followed by `dbt docs generate`
+  so the snapshot, models, and data tests execute in dependency order and publish
+  an up-to-date catalog.
+
+Create the Git remote and dbt Cloud project before connecting the repository.
+Configure Snowflake credentials in the dbt Cloud environment; do not commit
+warehouse credentials to this repository.

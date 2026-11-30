@@ -1,0 +1,54 @@
+version: 2
+
+unit_tests:
+  - name: fact_pret_resolves_the_borrower_version_at_the_loan_date
+    description: "Vérifie le rattachement temporel SCD2 et l'exclusion des prêts dont une dimension est absente."
+    model: fact_pret
+    given:
+      - input: ref('stg_pret')
+        rows:
+          - {id_pret: P_OLD, dt_pret: '2021-06-15', id_emprunteur: E1, cd_type_pret: HOME, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 100000, nb_duree_remboursement: 240, tx_interet_pret: 2.5}
+          - {id_pret: P_NEW, dt_pret: '2023-02-10', id_emprunteur: E1, cd_type_pret: HOME, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 120000, nb_duree_remboursement: 240, tx_interet_pret: 2.0}
+          - {id_pret: P_INVALID, dt_pret: '2023-02-10', id_emprunteur: E1, cd_type_pret: UNKNOWN, cd_statut_pret: ACTIVE, cd_periodicite_remboursement: MONTHLY, mt_pret: 50000, nb_duree_remboursement: 120, tx_interet_pret: 3.0}
+      - input: ref('dim_emprunteur')
+        rows:
+          - {id_dim_emprunteur: 101, id_emprunteur: E1, valid_from: '2020-01-01', valid_to: '2022-01-01'}
+          - {id_dim_emprunteur: 102, id_emprunteur: E1, valid_from: '2022-01-01', valid_to: null}
+      - input: ref('dim_type_pret')
+        rows:
+          - {id_dim_type_pret: 1, cd_type_pret: HOME}
+      - input: ref('dim_statut_pret')
+        rows:
+          - {id_dim_statut_pret: 1, cd_statut_pret: ACTIVE}
+      - input: ref('dim_periodicite_remboursement')
+        rows:
+          - {id_dim_periodicite_remboursement: 1, cd_periodicite_remboursement: MONTHLY}
+      - input: ref('dim_calendar')
+        rows:
+          - {id_dim_calendar: 20210615, dt_calendar: '2021-06-15'}
+          - {id_dim_calendar: 20230210, dt_calendar: '2023-02-10'}
+    expect:
+      rows:
+        - {id_pret: P_OLD, id_dim_calendar: 20210615, id_dim_emprunteur: 101, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 100000, nb_duree_remboursement: 240, tx_interet_pret: 2.5, pret_count: 1}
+        - {id_pret: P_NEW, id_dim_calendar: 20230210, id_dim_emprunteur: 102, id_dim_type_pret: 1, id_dim_statut_pret: 1, id_dim_periodicite_remboursement: 1, mt_pret: 120000, nb_duree_remboursement: 240, tx_interet_pret: 2.0, pret_count: 1}
+
+  - name: fact_remboursement_enriches_valid_rows_and_excludes_orphans
+    description: "Vérifie l'enrichissement des remboursements avec leur prêt et l'exclusion des prêts introuvables."
+    model: fact_remboursement
+    given:
+      - input: ref('stg_remboursement')
+        rows:
+          - {id_remboursement: R1, id_pret: P1, dt_remboursement: '2024-01-15', cd_mode_remboursement: TRANSFER, mt_rembourse: 500, mt_capital_paye: 400, mt_interet_paye: 100}
+          - {id_remboursement: R_ORPHAN, id_pret: P_MISSING, dt_remboursement: '2024-01-15', cd_mode_remboursement: TRANSFER, mt_rembourse: 100, mt_capital_paye: 80, mt_interet_paye: 20}
+      - input: ref('dim_calendar')
+        rows:
+          - {id_dim_calendar: 20240115, dt_calendar: '2024-01-15'}
+      - input: ref('dim_mode_remboursement')
+        rows:
+          - {id_dim_mode_remboursement: 1, cd_mode_remboursement: TRANSFER}
+      - input: ref('fact_pret')
+        rows:
+          - {id_pret: P1, id_dim_emprunteur: 10, id_dim_type_pret: 20, id_dim_statut_pret: 30, id_dim_periodicite_remboursement: 40}
+    expect:
+      rows:
+        - {id_remboursement: R1, id_pret: P1, id_dim_calendar: 20240115, id_dim_mode_remboursement: 1, id_dim_emprunteur: 10, id_dim_type_pret: 20, id_dim_statut_pret: 30, id_dim_periodicite_remboursement: 40, mt_rembourse: 500, mt_capital_paye: 400, mt_interet_paye: 100, remboursement_count: 1}

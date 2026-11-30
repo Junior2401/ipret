@@ -1,0 +1,157 @@
+version: 2
+
+models:
+  - name: dim_country
+    description: "Référentiel du pays utilisé par la hiérarchie géographique."
+    columns:
+      - name: id_dim_country
+        tests:
+          - unique
+          - not_null
+  - name: dim_region
+    description: "Régions dédupliquées issues du fichier de référence géographique."
+    columns:
+      - name: id_dim_region
+        tests:
+          - unique
+          - not_null
+      - name: cd_region
+        tests:
+          - unique
+          - not_null
+      - name: id_dim_country
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: id_dim_country
+  - name: dim_departement
+    description: "Départements rattachés à une région."
+    columns:
+      - name: id_dim_department
+        tests:
+          - unique
+          - not_null
+      - name: cd_department
+        tests:
+          - unique
+          - not_null
+      - name: id_dim_region
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: id_dim_region
+  - name: dim_postal_code
+    description: "Codes postaux et communes rattachés à un département."
+    columns:
+      - name: id_dim_postal_code
+        tests:
+          - unique
+          - not_null
+      - name: cd_postal
+        tests:
+          - not_null
+      - name: id_dim_department
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_departement')
+                field: id_dim_department
+  - name: dim_emprunteur
+    description: "Historique SCD Type 2 des emprunteurs, avec une ligne par version et des dates de validité semi-ouvertes."
+    columns:
+      - name: id_dim_emprunteur
+        tests:
+          - unique
+          - not_null
+      - name: valid_from
+        tests:
+          - not_null
+      - name: id_dim_type_emprunteur
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_type_emprunteur')
+                field: id_dim_type_emprunteur
+      - name: id_dim_statut_emprunteur
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_statut_emprunteur')
+                field: id_dim_statut_emprunteur
+      - name: cd_postal
+        tests:
+          - not_null
+  - name: fact_pret
+    description: "Fait au grain d'un prêt. L'emprunteur est résolu vers la version SCD2 valide à la date du prêt; les lignes sans dimension complète sont exclues."
+    columns:
+      - name: id_pret
+        tests:
+          - unique
+          - not_null
+      - name: id_dim_calendar
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_emprunteur
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_emprunteur')
+                field: id_dim_emprunteur
+      - name: id_dim_type_pret
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_type_pret')
+                field: id_dim_type_pret
+      - name: id_dim_statut_pret
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_statut_pret')
+                field: id_dim_statut_pret
+      - name: id_dim_periodicite_remboursement
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_periodicite_remboursement')
+                field: id_dim_periodicite_remboursement
+  - name: fact_remboursement
+    description: "Fait au grain d'un remboursement, enrichi avec les dimensions de son prêt et la date du remboursement."
+    columns:
+      - name: id_remboursement
+        tests:
+          - unique
+          - not_null
+      - name: id_pret
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_pret')
+                field: id_pret
+      - name: id_dim_calendar
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_mode_remboursement
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_mode_remboursement')
+                field: id_dim_mode_remboursement

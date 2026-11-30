@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Données brutes du système de gestion des prêts, chargées dans la couche Bronze."
+    database: ipret
+    schema: bronze
+    tables:
+      - name: TYPE_EMPRUNTEUR
+      - name: TYPE_PRET
+      - name: TYPE_REMBOURSEMENT
+      - name: STATUT_PRET
+      - name: STATUT_EMPRUNTEUR
+      - name: MODE_REMBOURSEMENT
+      - name: PERIODICITE_REMBOURSEMENT
+      - name: EMPRUNTEUR
+        description: "Données des emprunteurs avant nettoyage et historisation."
+      - name: PRET
+        description: "Données des prêts avant normalisation et rattachement aux dimensions."
+      - name: REMBOURSEMENT
+        description: "Données des remboursements avant normalisation et rattachement aux prêts."
