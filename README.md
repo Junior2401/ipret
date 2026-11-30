@@ -40,3 +40,13 @@ environment with the `ipret` profile settings, and create:
 Create the Git remote and dbt Cloud project before connecting the repository.
 Configure Snowflake credentials in the dbt Cloud environment; do not commit
 warehouse credentials to this repository.
+
+To create the manual production job through the dbt Cloud API, set
+`DBT_CLOUD_API_TOKEN` in the process environment using a secure secret store, then
+run:
+
+```powershell
+.\scripts\New-DbtCloudJob.ps1 -AccountId <account-id> -ProjectId <project-id> -EnvironmentId <environment-id>
+```
+
+The script skips an existing job with the same name and does not trigger a run.
