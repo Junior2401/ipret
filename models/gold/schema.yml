@@ -13,13 +13,15 @@ models:
         data_tests: [unique, not_null]
 
   - name: gold_dim_emprunteur
-    description: "Dimension emprunteur dénormalisée exposant une ligne par version SCD2, avec le type et le statut associés."
+    description: "Dimension emprunteur dénormalisée exposant une ligne par version SCD2, avec le type, le statut et la qualité du rattachement géographique."
     columns:
       - name: id_dim_emprunteur
         data_tests: [unique, not_null]
       - name: lb_type_emprunteur
         data_tests: [not_null]
       - name: lb_statut_emprunteur
+        data_tests: [not_null]
+      - name: is_postal_code_mapped
         data_tests: [not_null]
 
   - name: gold_dim_type_pret

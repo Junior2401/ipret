@@ -15,7 +15,8 @@ select
     te.lb_type_emprunteur,
     ste.id_dim_statut_emprunteur,
     ste.lb_statut_emprunteur,
-    e.cd_postal
+    e.cd_postal,
+    e.is_postal_code_mapped
 from {{ ref('dim_emprunteur') }} e
 inner join {{ ref('dim_statut_emprunteur') }} ste
     on e.id_dim_statut_emprunteur = ste.id_dim_statut_emprunteur

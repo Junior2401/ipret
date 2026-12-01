@@ -1,6 +1,44 @@
 version: 2
 
 unit_tests:
+  - name: dim_emprunteur_keeps_unmapped_postal_codes
+    description: "Conserve un emprunteur valide même si son code postal n'existe pas dans le référentiel géographique."
+    model: dim_emprunteur
+    given:
+      - input: ref('snap_emprunteur')
+        rows:
+          - {dbt_scd_id: SCD_MAPPED, dbt_valid_from: '2024-01-01', dbt_valid_to: null, id_emprunteur: E_MAPPED, lb_civilite_emprunteur: Mme, lb_prenom_emprunteur: Alice, lb_nom_emprunteur: Martin, lb_email_emprunteur: alice@example.test, cd_type_emprunteur: INDIVIDUAL, cd_statut_emprunteur: ACTIVE, dt_naissance_emprunteur: '1990-01-01', cd_postal_emprunteur: '75001'}
+          - {dbt_scd_id: SCD_UNMAPPED, dbt_valid_from: '2024-01-01', dbt_valid_to: null, id_emprunteur: E_UNMAPPED, lb_civilite_emprunteur: M, lb_prenom_emprunteur: Bob, lb_nom_emprunteur: Dupont, lb_email_emprunteur: bob@example.test, cd_type_emprunteur: INDIVIDUAL, cd_statut_emprunteur: ACTIVE, dt_naissance_emprunteur: '1991-01-01', cd_postal_emprunteur: '99999'}
+      - input: ref('dim_type_emprunteur')
+        rows:
+          - {id_dim_type_emprunteur: 1, cd_type_emprunteur: INDIVIDUAL}
+      - input: ref('dim_statut_emprunteur')
+        rows:
+          - {id_dim_statut_emprunteur: 1, cd_statut_emprunteur: ACTIVE}
+      - input: ref('dim_postal_code')
+        rows:
+          - {cd_postal: '75001'}
+    expect:
+      rows:
+        - {id_dim_emprunteur: SCD_MAPPED, valid_from: '2024-01-01', valid_to: null, is_current_version: 1, id_emprunteur: E_MAPPED, lb_civilite_emprunteur: Mme, lb_prenom_emprunteur: Alice, lb_nom_emprunteur: Martin, lb_email_emprunteur: alice@example.test, id_dim_type_emprunteur: 1, id_dim_statut_emprunteur: 1, dt_naissance_emprunteur: '1990-01-01', cd_postal: '75001', is_postal_code_mapped: true}
+        - {id_dim_emprunteur: SCD_UNMAPPED, valid_from: '2024-01-01', valid_to: null, is_current_version: 1, id_emprunteur: E_UNMAPPED, lb_civilite_emprunteur: M, lb_prenom_emprunteur: Bob, lb_nom_emprunteur: Dupont, lb_email_emprunteur: bob@example.test, id_dim_type_emprunteur: 1, id_dim_statut_emprunteur: 1, dt_naissance_emprunteur: '1991-01-01', cd_postal: '99999', is_postal_code_mapped: false}
+
+  - name: dim_emprunteur_does_not_reject_unmapped_postal_codes
+    description: "Un code postal non référencé ne constitue pas un motif de rejet de l'emprunteur."
+    model: dim_emprunteur_rejected
+    given:
+      - input: ref('snap_emprunteur')
+        rows:
+          - {id_emprunteur: E_UNMAPPED, lb_civilite_emprunteur: M, lb_nom_emprunteur: Dupont, lb_prenom_emprunteur: Bob, dt_naissance_emprunteur: '1991-01-01', lb_email_emprunteur: bob@example.test, cd_postal_emprunteur: '99999', cd_statut_emprunteur: ACTIVE, cd_type_emprunteur: INDIVIDUAL}
+      - input: ref('dim_statut_emprunteur')
+        rows:
+          - {id_dim_statut_emprunteur: 1, cd_statut_emprunteur: ACTIVE}
+      - input: ref('dim_type_emprunteur')
+        rows:
+          - {id_dim_type_emprunteur: 1, cd_type_emprunteur: INDIVIDUAL}
+    expect:
+      rows: []
+
   - name: fact_pret_resolves_the_borrower_version_at_the_loan_date
     description: "Vérifie le rattachement temporel SCD2 et l'exclusion des prêts dont une dimension est absente."
     model: fact_pret

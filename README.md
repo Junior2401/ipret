@@ -16,10 +16,19 @@ Run commands from this project directory in PowerShell:
 ```
 
 `parse` and `compile` validate the project without building warehouse relations.
-`build` requires a working Snowflake profile and access to the configured Bronze data.
-It runs the borrower snapshot before dependent models, preserving SCD Type 2 history;
+Use `build` (not `run`) for the full pipeline: it requires a working Snowflake profile
+and access to the configured Bronze data, and runs both the geographic seed and
+borrower snapshot before dependent models. `run` executes models only, so using it
+without first loading the seed and snapshot causes missing-relation errors for
+`IPRET.BRONZE.FILE_ZONE_GEOGRAPHIQUE` and `IPRET.SILVER.SNAP_EMPRUNTEUR`.
+The snapshot preserves SCD Type 2 history;
 the Silver borrower key is derived from the snapshot version ID so it stays stable
 when new history rows are added.
+
+Borrowers are not rejected solely because their postal code is absent from the
+geographic reference. Silver and Gold retain the postal code and expose
+`is_postal_code_mapped` so downstream consumers can distinguish mapped and
+unmapped locations without losing the borrower or their loans.
 
 Loans dated before the first borrower snapshot version use the earliest known
 borrower version; `is_emprunteur_version_fallback` flags those fact rows because

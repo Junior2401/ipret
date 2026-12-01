@@ -10,11 +10,6 @@ SELECT
     se.cd_type_emprunteur,
     convert_timezone('Europe/Paris', current_timestamp()) as rejected_at,
     case
-       when not exists (
-           select 1
-           from {{ ref('dim_postal_code') }} pc
-           where pc.cd_postal = se.cd_postal_emprunteur
-       ) then 'code postal inconnu'
        when ste.cd_statut_emprunteur is null then 'manque statut emprunteur'
        when te.cd_type_emprunteur is null then 'manque type emprunteur'
     end as rejected_reason
@@ -24,9 +19,4 @@ from {{ ref('snap_emprunteur') }} se
      left outer join {{ ref('dim_type_emprunteur') }} te
         on se.cd_type_emprunteur = te.cd_type_emprunteur
 where ste.cd_statut_emprunteur is null
-   or not exists (
-       select 1
-       from {{ ref('dim_postal_code') }} pc
-       where pc.cd_postal = se.cd_postal_emprunteur
-   )
    or te.cd_type_emprunteur is null

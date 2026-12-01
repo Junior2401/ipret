@@ -59,7 +59,7 @@ models:
                 to: ref('dim_departement')
                 field: id_dim_department
   - name: dim_emprunteur
-    description: "Historique SCD Type 2 des emprunteurs, avec une ligne par version et des dates de validité semi-ouvertes."
+    description: "Historique SCD Type 2 des emprunteurs. Un code postal absent du référentiel géographique est conservé et signalé par is_postal_code_mapped."
     columns:
       - name: id_dim_emprunteur
         tests:
@@ -83,6 +83,10 @@ models:
                 to: ref('dim_statut_emprunteur')
                 field: id_dim_statut_emprunteur
       - name: cd_postal
+        tests:
+          - not_null
+      - name: is_postal_code_mapped
+        description: "Indique si le code postal existe dans le référentiel géographique."
         tests:
           - not_null
   - name: fact_pret
