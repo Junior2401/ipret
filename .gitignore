@@ -10,3 +10,4 @@ profiles.yml
 *.key
 *.p8
 .venv/
+dbt_internal_packages/

@@ -1,6 +1,17 @@
 version: 2
 
 unit_tests:
+  - name: stg_pret_normalizes_amount_with_legacy_currency_suffix
+    description: "Supprime le caractère de devise mal encodé présent dans certaines lignes source."
+    model: stg_pret_deduplicated
+    given:
+      - input: source('bronze', 'PRET')
+        rows:
+          - {ID_PRET: P1, DT_PRET: '2024-01-15', MT_PRET: "50 000,00 \u0080", NB_DUREE_REMBOURSEMENT: '240', TX_INTERET_PRET: '2,8', CD_TYPE_PRET: HOME, ID_EMPRUNTEUR: E1, CD_STATUT_PRET: ACTIVE, CD_PERIODICITE_REMBOURSEMENT: MONTHLY}
+    expect:
+      rows:
+        - {ID_PRET: P1, DT_PRET: '2024-01-15', MT_PRET: 50000.00, NB_DUREE_REMBOURSEMENT: 240, TX_INTERET_PRET: 2.8, CD_TYPE_PRET: HOME, ID_EMPRUNTEUR: E1, CD_STATUT_PRET: ACTIVE, CD_PERIODICITE_REMBOURSEMENT: MONTHLY, rn: 1}
+
   - name: dim_emprunteur_keeps_unmapped_postal_codes
     description: "Conserve un emprunteur valide même si son code postal n'existe pas dans le référentiel géographique."
     model: dim_emprunteur

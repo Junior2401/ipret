@@ -4,8 +4,12 @@
             replace(
                 replace(
                     replace(
-                        trim(cast({{ value_expression }} as varchar)),
-                        chr(160),
+                        replace(
+                            trim(cast({{ value_expression }} as varchar)),
+                            chr(160),
+                            ''
+                        ),
+                        chr(128),
                         ''
                     ),
                     ' ',
